@@ -127,7 +127,7 @@ Instead of wasting LLM turns or spamming your chat, FixedSkills installs a tiny 
 | Agent | Global Rules Path | Silent Graphify Hook | MCP / Optional RE Suite |
 | :--- | :--- | :---: | :---: |
 | **Claude Code** | `~/.claude/CLAUDE.md` | Native `Stop` hook (`settings.json`) | Supported |
-| **Google Antigravity** | `~/.gemini/config/AGENTS.md` + `GEMINI.md` | Native `Stop` hook (`hooks.json`) | Supported |
+| **Google Antigravity** | `~/.gemini/config/AGENTS.md` *(single-file, no `GEMINI.md` duplicate)* | Native `Stop` hook (`hooks.json`) | Supported *(single MCP registration)* |
 | **OpenAI Codex (App & CLI)** | `~/.codex/AGENTS.md` | Native hook / git hook fallback | Supported |
 | **Cursor** | `~/.cursor/rules/fixedskills.mdc` | Native `stop` hook (`hooks.json`) | Supported |
 | **Gemini CLI** | `~/.gemini/GEMINI.md` | Native `AfterAgent` hook (`settings.json`) | Supported |
@@ -143,7 +143,7 @@ Works out of the box on **Windows, macOS, and Linux** — no manual config editi
 1. Open **[`PROMPT.md`](./PROMPT.md)** and copy the entire bootstrap prompt.
 2. Open a **new chat** in Claude Code, Antigravity, Codex, Cursor, Gemini CLI, Kimi Code, or OpenCode — paste it in and press **Enter**.
 3. Answer **one quick question** *(which agent(s) to configure + whether you want the Core Coding Stack or Full Stack including the optional Reverse Engineering Suite)*.
-4. Let your agent install, patch Caveman, write the global rules, wire the silent hook, and run its built-in **end-to-end self-verification checklist**.
+4. Let your agent audit your existing plugins/skills/rules/MCP configs for conflicts or duplicates, install and harmonize the stack, patch Caveman, write the global rules, wire the silent hook, and run its built-in **end-to-end self-verification checklist**.
 5. Start a fresh session (or restart your agent) — **FixedSkills is now permanently active across every existing and new project.**
 
 ---

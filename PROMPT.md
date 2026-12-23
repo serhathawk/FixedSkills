@@ -10,14 +10,15 @@
 You are setting up **FixedSkills** — a harmonized, zero-conflict, global agent architecture across **ALL existing and future projects** on my machine.
 
 Before touching any files or installing anything:
-1. Detect:
+1. Detect & audit the existing setup:
    - My **operating system** (`Windows`, `macOS`, or `Linux`) and home directory.
    - Which **AI coding agent(s)** you are running inside (and any other supported agents installed on this machine, e.g., **Claude Code**, **Google Antigravity**, **OpenAI Codex**, **Cursor**, **Gemini CLI**, **Kimi Code**, **OpenCode**, **Windsurf**, **GitHub Copilot CLI**, **Factory Droid**).
    - Available runtimes: `python3`/`python`, `node`/`npx`, `uv`/`pip`, and `git`.
+   - **Pre-Install Conflict & Duplicate Audit:** Inspect already-installed global plugins, skills, rules files, hooks, and MCP configs for each detected agent. Flag any pre-existing copies of Superpowers, Caveman, Ponytail, Graphify, or REA, any conflicting rules, and any duplicates (such as identical `AGENTS.md` + `GEMINI.md` files on Antigravity, or the same MCP server/skill registered in both a plugin bundle and standalone config) so you reuse/deduplicate cleanly instead of stacking conflicting copies.
 2. Ask me **one short, natural conversational question** (NEVER a multiple-choice A/B/C/D quiz or `ask_question` form):
-   - Confirm which agent(s) I want configured (default: the agent I'm talking to right now, or all detected agents), AND
+   - Briefly report any existing skills/plugins/duplicates found in the audit, confirm which agent(s) I want configured (default: the agent I'm talking to right now, or all detected agents), AND
    - Ask whether I want the **Full Stack** (Core Coding Stack + optional Reverse Engineering Suite: `REA` + `Ghidra` + `JADX Headless MCP` + `JDK 21`) or the **Core Coding Stack only** (`Superpowers` + `Caveman` + `Ponytail` + `Graphify` + Silent Auto-Sync Hook).
-3. Wait for my reply, then execute the entire setup cleanly from start to finish and verify every component before reporting completion.
+3. Wait for my reply, then execute the entire setup cleanly from start to finish (preserving unrelated personal rules/plugins) and verify every component before reporting completion.
 
 ---
 
@@ -26,30 +27,32 @@ Before touching any files or installing anything:
 | Agent | Global Rules Path(s) | Native Hook / Sync Config | MCP Config Path |
 | :--- | :--- | :--- | :--- |
 | **Claude Code** | `~/.claude/CLAUDE.md` | `~/.claude/settings.json` (`hooks.Stop`, `--format generic`) | `~/.claude.json` / `~/.claude/settings.json` |
-| **Google Antigravity** | `~/.gemini/config/AGENTS.md` **&** `~/.gemini/config/GEMINI.md` | `~/.gemini/config/hooks.json` (`Stop`, `--format antigravity`) | `~/.gemini/config/mcp_config.json` |
+| **Google Antigravity** | `~/.gemini/config/AGENTS.md` *(ONLY — never duplicate into `GEMINI.md`)* | `~/.gemini/config/hooks.json` (`Stop`, `--format antigravity`) | Plugin `mcp_config.json` **or** `~/.gemini/config/mcp_config.json` *(never both for the same server)* |
 | **OpenAI Codex** | `~/.codex/AGENTS.md` | Native hook if supported (`--format generic`), else git hook / CLI fallback | `~/.codex/config.toml` |
 | **Cursor** | `~/.cursor/rules/fixedskills.mdc` (`alwaysApply: true`) | `~/.cursor/hooks.json` (`stop`, `--format generic`) if supported | `~/.cursor/mcp.json` |
 | **Gemini CLI** | `~/.gemini/GEMINI.md` | `~/.gemini/settings.json` (`AfterAgent` / `SessionEnd`, `--format generic`) | `~/.gemini/settings.json` |
 | **Kimi Code** | `~/.kimi/AGENTS.md` | `~/.kimi/config.toml` (`[[hooks]]` `Stop`, `--format generic`) | `~/.kimi-code/mcp.json` |
 | **OpenCode / Copilot / Droid / Others** | Agent's native global `AGENTS.md` / user rules file | Native `Stop` hook if supported, otherwise git post-commit fallback | Agent's native MCP config |
 
+> **Google Antigravity Rules Deduplication:** Antigravity discovers both `AGENTS.md` and `GEMINI.md` and deduplicates by file path — **not** by content. Write global rules **only** to `~/.gemini/config/AGENTS.md`. If an identical duplicate already exists at `~/.gemini/config/GEMINI.md`, remove it (merging any unique personal lines into `AGENTS.md` first) so rules are never injected twice.
+
 ---
 
-## Step 1: Install Clean Upstream Plugins / Skills
+## Step 1: Install Clean Upstream Plugins / Skills (Zero Duplicates)
 
-Install or verify the official upstream packages using the detected agent's native install path (falling back to universal skill/CLI installers when needed):
+Using the results of your pre-install audit, skip reinstalling any component that is already cleanly installed (upgrade or patch in place rather than creating a second standalone copy alongside a plugin). For Google Antigravity, **never hand-edit `~/.gemini/config/config.json`** directly (it stores live user settings and permission grants) — use `agy plugin install` or ask the user to enable a newly added plugin in Antigravity's Plugins UI.
 
 1. **Superpowers** (`https://github.com/obra/superpowers`):
-   - **Antigravity:** `agy plugin install https://github.com/obra/superpowers` (or clone into `~/.gemini/config/plugins/superpowers` & enable in `~/.gemini/config/config.json`)
+   - **Antigravity:** `agy plugin install https://github.com/obra/superpowers` (or clone into `~/.gemini/config/plugins/superpowers` and ask the user to enable it in Plugins UI if needed)
    - **Claude Code:** `/plugin marketplace add obra/superpowers-marketplace` & `/plugin install superpowers@superpowers-marketplace` (or `claude plugin install`)
    - **Gemini CLI:** `gemini extensions install https://github.com/obra/superpowers`
    - **Codex / Cursor / Kimi / OpenCode / Others:** Use the agent's native plugin marketplace or install the skills globally from `https://github.com/obra/superpowers` following its `README.md`.
 
 2. **Caveman** (`https://github.com/JuliusBrussee/caveman`):
-   - **Universal skill install:** `npx skills add JuliusBrussee/caveman -g` (or native plugin install: Claude Code `claude plugin marketplace add JuliusBrussee/caveman && claude plugin install caveman@caveman`, Gemini CLI `gemini extensions install https://github.com/JuliusBrussee/caveman`, Antigravity `~/.gemini/config/plugins/caveman` enabled in `config.json`).
+   - **Universal skill install:** `npx skills add JuliusBrussee/caveman -g` (or native plugin install: Claude Code `claude plugin marketplace add JuliusBrussee/caveman && claude plugin install caveman@caveman`, Gemini CLI `gemini extensions install https://github.com/JuliusBrussee/caveman`, Antigravity `agy plugin install https://github.com/JuliusBrussee/caveman` or `~/.gemini/config/plugins/caveman` without hand-editing `config.json`).
 
 3. **Ponytail** (`https://github.com/DietrichGebert/ponytail`):
-   - Install via `npx @dietrichgebert/ponytail` or native agent plugin/skill directory (Antigravity `~/.gemini/config/plugins/ponytail` enabled in `config.json`), supporting 20+ agents.
+   - Install via `npx @dietrichgebert/ponytail` or native agent plugin/skill directory (Antigravity `agy plugin install https://github.com/DietrichGebert/ponytail` or `~/.gemini/config/plugins/ponytail` without hand-editing `config.json`), supporting 20+ agents.
 
 ---
 
@@ -489,17 +492,19 @@ if __name__ == "__main__":
 
 ## Step 4: Optional Reverse Engineering Suite (ONLY if the user chose Full Stack)
 
-1. **REA (Reverse Engineer Anything)**: `https://github.com/morluto/rea` (`npx rea-agents setup` — installs MCP server + `reverse-engineer-anything` skill for the detected agent(s)).
+1. **REA (Reverse Engineer Anything)**: `https://github.com/morluto/rea` (`npx rea-agents setup` — installs MCP server + `reverse-engineer-anything` skill for the detected agent(s); skip reinstalling if the pre-install audit already found a working REA plugin or MCP entry).
 2. **JDK 21**: Verify Java 21 is installed (required by Ghidra & JADX); install via OS package manager (`winget` / `brew` / `apt`) or guide the user if needed.
 3. **Ghidra**: `https://github.com/NationalSecurityAgency/ghidra` — install latest release into `~/tools/ghidra` (or `C:\Tools\Ghidra`).
 4. **JADX Headless MCP**: `https://github.com/1013503897/jadx-headless-mcp` (built on `https://github.com/skylot/jadx`) — download `jadx-headless-mcp-*-all.jar` into the tools folder.
-5. **Wire MCP Server**: Merge the `rea` MCP server entry into the detected agent's MCP config (`~/.gemini/config/mcp_config.json`, `~/.claude.json`, `~/.cursor/mcp.json`, `~/.codex/config.toml`, `~/.kimi-code/mcp.json`, etc.) with `REA_JADX_MCP_JAR`, `GHIDRA_INSTALL_DIR`, and `JAVA_HOME` pointing to the verified installed paths.
+5. **Wire Single MCP Server (Zero Duplicates)**: Check whether REA is already bundled as a plugin (e.g., Antigravity's `~/.gemini/config/plugins/rea/mcp_config.json`):
+   - **If REA is installed as a plugin with its own `mcp_config.json`:** Update `REA_JADX_MCP_JAR`, `GHIDRA_INSTALL_DIR`, and `JAVA_HOME` **only** inside that plugin's `mcp_config.json`. Do **NOT** add a second `"rea"` entry to `~/.gemini/config/mcp_config.json` (that causes duplicate `rea` + `rea_rea` MCP servers), and remove any redundant standalone `skills/reverse-engineer-anything` copy if the plugin already bundles that skill.
+   - **Otherwise (standalone install):** Merge a single `rea` MCP entry into the detected agent's MCP config (`~/.gemini/config/mcp_config.json`, `~/.claude.json`, `~/.cursor/mcp.json`, `~/.codex/config.toml`, `~/.kimi-code/mcp.json`, etc.) with `REA_JADX_MCP_JAR`, `GHIDRA_INSTALL_DIR`, and `JAVA_HOME` pointing to the verified installed paths.
 
 ---
 
 ## Step 5: Write Global Orchestration Rules (Preserving Existing User Rules)
 
-Write the following unified orchestration rule set into the detected agent's global rules file(s) from the Platform Mapping table above (preserving any unrelated personal rules already present; omit Section 3 if the user declined the RE Suite):
+Write the following unified orchestration rule set into the detected agent's single canonical global rules file from the Platform Mapping table above (preserving any unrelated personal rules already present; for Antigravity, write **only** to `~/.gemini/config/AGENTS.md` and remove any identical duplicate at `~/.gemini/config/GEMINI.md`; omit Section 3 if the user declined the RE Suite):
 
 ~~~markdown
 # Global Orchestration: FixedSkills (Superpowers + Caveman + Ponytail + Graphify)
@@ -615,12 +620,12 @@ Graphify (`graphify` CLI and `graphify` skill) is permanently installed and glob
 
 ## Step 6: Mandatory End-to-End Verification
 Before declaring completion, run and report verification checks for:
-1. All installed plugins/skills for the configured agent(s).
+1. All installed plugins/skills for the configured agent(s) — confirm **zero duplicates** (no skill duplicated across both a plugin folder and a standalone `skills/` folder).
 2. `graphify --help` exits with code `0`.
 3. Every modified JSON/TOML config file parses cleanly with zero syntax errors.
 4. Dry-run `~/.fixedskills/graphify_auto_sync.py` with a mock `Stop` JSON payload on stdin and verify it outputs valid JSON (`{"decision": "allow"}` or `{}`) in `<500ms`.
-5. Global rule files and the patched Caveman rule file are in place and synchronized.
-6. (If RE Suite installed) All referenced `JAVA_HOME`, `GHIDRA_INSTALL_DIR`, and `REA_JADX_MCP_JAR` paths exist on disk.
+5. Global rule file and the patched Caveman rule file are in place — confirm **zero double-loading** (e.g., on Antigravity, rules exist only in `~/.gemini/config/AGENTS.md` with no identical `~/.gemini/config/GEMINI.md` duplicate).
+6. (If RE Suite installed) All referenced `JAVA_HOME`, `GHIDRA_INSTALL_DIR`, and `REA_JADX_MCP_JAR` paths exist on disk, and `rea` is registered in **at most one** MCP config (no duplicate `rea` + `rea_rea` servers).
 
 Remind me to open a new session (or restart my agent) so the new global hooks and rules take effect across every project.
 ```
